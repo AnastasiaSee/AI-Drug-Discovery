@@ -1,0 +1,22 @@
+# Data & ML Core
+pandas
+numpy
+scikit-learn
+tqdm
+joblib
+
+# Deep Learning
+torch
+torch-geometric
+rdkit-pypi
+
+# Hyperparameter Tuning
+optuna
+
+# Visualization
+matplotlib
+seaborn
+
+# Utils
+pyyaml
+kagglehub

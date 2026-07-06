@@ -1,0 +1,13 @@
+compound_name,smiles,pubchem_cid,chembl_id,temperature_c,rate_constant_min_1,solvent
+Glucose,C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O,5793,CHEMBL448805,0.0,0.0052,Water
+Glucose,C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O,5793,CHEMBL448805,20.0,0.0175,Water
+Glucose,C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O,5793,CHEMBL448805,25.0,0.025,Water
+Glucose,C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O,5793,CHEMBL448805,35.0,0.0521,Water
+Glucose,C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O,5793,CHEMBL448805,50.0,0.178,Water
+Maltose,C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O,439186,CHEMBL1908365,20.0,0.0058,Water
+Maltose,C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O,439186,CHEMBL1908365,25.0,0.0081,Water
+Lactose,C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O,440995,CHEMBL5314358,15.0,0.0055,Water
+Lactose,C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O,440995,CHEMBL5314358,25.0,0.0112,Water
+Galactose,C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O,6036,CHEMBL1743884,0.0,0.0071,Water
+Galactose,C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O,6036,CHEMBL1743884,25.0,0.032,Water
+Galactose,C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O,6036,CHEMBL1743884,35.0,0.067,Water
