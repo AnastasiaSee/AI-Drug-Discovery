@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Data directories (Exclude raw and processed datasets)
+data/external/*
+data/processed/*
+data/raw/*
+*.tab
+*.csv
+*.pt
+
+# Allow structural tracking using keep files
+!data/external/.gitkeep
+!data/processed/.gitkeep
+!data/raw/.gitkeep
+!models/.gitkeep
+!results/.gitkeep
+
+# ML artifacts and weights
+models/*.pth
+models/*.joblib
+results/*

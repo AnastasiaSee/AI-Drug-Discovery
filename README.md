@@ -1,60 +1,21 @@
-# AI Drug Discovery Pipeline
+# AI Drug Discovery using Physics-Informed GNNs
 
-**End-to-end ML pipeline** для предсказания молекулярных свойств (Blood-Brain Barrier Penetration).
+This repository contains an advanced molecular property prediction pipeline integrating Graph Neural Networks (GNNs) with Physics-Informed Neural Networks (PINNs). The core architecture incorporates **Ivan Remizov's second-order differential equation solvers (Chernoff approximations)** to model chemical and diffusion kinetics.
 
-## Структура проекта
-AI-Drug-Discovery/
-├── data/                  # сырые и обработанные данные
-├── models/                # сохранённые модели
-├── results/               # метрики, графики, отчёты
-├── src/
-│   ├── data_loader.py
-│   ├── preprocessing.py
-│   ├── fingerprints.py
-│   ├── graph.py
-│   ├── models.py
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── hpo.py
-│   ├── active_learning.py
-│   ├── uncertainty.py
-│   └── utils.py
-├── configs/
-├── notebooks/
-└── README.md
-text## Основные возможности
-- Генерация Morgan Fingerprints + RDKit descriptors
-- Graph Neural Networks (GCN, GIN, GAT)
-- Strong Random Forest baseline
-- Active Learning + Uncertainty Sampling
-- Hyperparameter Optimization с Optuna + визуализацией
-- Полноценная оценка (ROC-AUC, PR-AUC, Confusion Matrix, PR/ROC curves)
+## Project Structure
+- `src/`: Core Python modules for GNN architectures, physics solvers, and data routines.
+- `data/`: Directory for molecular graphs and datasets (stored locally).
+- `models/`: Storage for checkpointed PyTorch model weights.
 
-## Как запустить
+## Key Pipelines
+1. **Static Property Prediction:** Virtual screening for Blood-Brain Barrier Penetration (BBBP).
+2. **Physics-Informed Kinetics:** - Carbohydrate Mutarotation Kinetics (Kinetics & Diffusion).
+   - Cell Membrane Permeability (PAMPA) using Fick's laws and Remizov solvers.
 
+## Installation & Usage
+
+Clone the repository and install dependencies:
 ```bash
-# 1. Установка зависимостей
+git clone [https://github.com/YOUR_USERNAME/AI-Drug-Discovery.git](https://github.com/YOUR_USERNAME/AI-Drug-Discovery.git)
+cd AI-Drug-Discovery
 pip install -r requirements.txt
-
-# 2. Предобработка данных
-python src/preprocessing.py
-
-# 3. Генерация fingerprints
-python src/fingerprints.py
-
-# 4. Обучение Random Forest
-python src/train.py
-
-# 5. Hyperparameter Tuning
-python src/hpo.py
-Лучшие результаты (пример)
-
-ROC-AUC: 0.93+
-PR-AUC: 0.97+
-F1-score: ~0.93
-
-Дальнейшее развитие
-
-Mol2Vec / Graphormer
-Интерпретация предсказаний (SHAP, Attention)
-Деплой модели (Streamlit / FastAPI)
