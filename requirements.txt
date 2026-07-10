@@ -18,6 +18,7 @@ optuna
 # Visualization
 matplotlib
 seaborn
+plotly
 
 # Utils
 pyyaml

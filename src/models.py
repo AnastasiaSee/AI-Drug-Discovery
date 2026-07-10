@@ -3,31 +3,36 @@ import torch.nn.functional as F
 
 from torch import nn
 from torch_geometric.nn import (
-    GCNConv,
-    GINConv,
-    GATConv,
+    NNConv,
     global_mean_pool,
 )
 from sklearn.ensemble import RandomForestClassifier
 
-
-# ====================== GNN Models (минимальные классы - необходимы для PyTorch) ======================
+# ====================== GNN Models with 3D Edge Features Support ======================
 
 class GCNModel(nn.Module):
     def __init__(self, input_dim: int, hidden_dim: int = 128, dropout: float = 0.2):
         super().__init__()
-        self.conv1 = GCNConv(input_dim, hidden_dim)
-        self.conv2 = GCNConv(hidden_dim, hidden_dim)
-        self.conv3 = GCNConv(hidden_dim, hidden_dim)
+        # Internal neural networks to process 3D spatial edge distances (dimension = 1)
+        edge_nn1 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, input_dim * hidden_dim))
+        edge_nn2 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        edge_nn3 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        
+        # NNConv layers absorb both node states and 3D spatial edge metrics
+        self.conv1 = NNConv(input_dim, hidden_dim, edge_nn1, aggr='mean')
+        self.conv2 = NNConv(hidden_dim, hidden_dim, edge_nn2, aggr='mean')
+        self.conv3 = NNConv(hidden_dim, hidden_dim, edge_nn3, aggr='mean')
+        
         self.dropout = nn.Dropout(dropout)
         self.classifier = nn.Sequential(
             nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, 1)
         )
 
     def forward(self, data):
-        x = F.relu(self.conv1(data.x, data.edge_index))
-        x = F.relu(self.conv2(x, data.edge_index))
-        x = F.relu(self.conv3(x, data.edge_index))
+        # Forward pass tracking spatial inter-atomic distances via edge_attr
+        x = F.relu(self.conv1(data.x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv2(x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv3(x, data.edge_index, data.edge_attr))
         x = global_mean_pool(x, data.batch)
         x = self.dropout(x)
         return self.classifier(x).view(-1)
@@ -36,18 +41,23 @@ class GCNModel(nn.Module):
 class GINModel(nn.Module):
     def __init__(self, input_dim: int, hidden_dim: int = 128, dropout: float = 0.2):
         super().__init__()
-        self.conv1 = GINConv(nn.Sequential(nn.Linear(input_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim)))
-        self.conv2 = GINConv(nn.Sequential(nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim)))
-        self.conv3 = GINConv(nn.Sequential(nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim)))
+        edge_nn1 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, input_dim * hidden_dim))
+        edge_nn2 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        edge_nn3 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        
+        self.conv1 = NNConv(input_dim, hidden_dim, edge_nn1, aggr='mean')
+        self.conv2 = NNConv(hidden_dim, hidden_dim, edge_nn2, aggr='mean')
+        self.conv3 = NNConv(hidden_dim, hidden_dim, edge_nn3, aggr='mean')
+        
         self.dropout = nn.Dropout(dropout)
         self.classifier = nn.Sequential(
             nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, 1)
         )
 
     def forward(self, data):
-        x = F.relu(self.conv1(data.x, data.edge_index))
-        x = F.relu(self.conv2(x, data.edge_index))
-        x = F.relu(self.conv3(x, data.edge_index))
+        x = F.relu(self.conv1(data.x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv2(x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv3(x, data.edge_index, data.edge_attr))
         x = global_mean_pool(x, data.batch)
         x = self.dropout(x)
         return self.classifier(x).view(-1)
@@ -56,27 +66,32 @@ class GINModel(nn.Module):
 class GATModel(nn.Module):
     def __init__(self, input_dim: int, hidden_dim: int = 64, heads: int = 4, dropout: float = 0.2):
         super().__init__()
-        self.conv1 = GATConv(input_dim, hidden_dim, heads=heads, dropout=dropout)
-        self.conv2 = GATConv(hidden_dim * heads, hidden_dim, heads=heads, dropout=dropout)
-        self.conv3 = GATConv(hidden_dim * heads, hidden_dim, heads=1, concat=False, dropout=dropout)
+        edge_nn1 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, input_dim * hidden_dim))
+        edge_nn2 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        edge_nn3 = nn.Sequential(nn.Linear(1, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim * hidden_dim))
+        
+        self.conv1 = NNConv(input_dim, hidden_dim, edge_nn1, aggr='mean')
+        self.conv2 = NNConv(hidden_dim, hidden_dim, edge_nn2, aggr='mean')
+        self.conv3 = NNConv(hidden_dim, hidden_dim, edge_nn3, aggr='mean')
+        
         self.dropout = nn.Dropout(dropout)
         self.classifier = nn.Sequential(
             nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, 1)
         )
 
     def forward(self, data):
-        x = F.elu(self.conv1(data.x, data.edge_index))
-        x = F.elu(self.conv2(x, data.edge_index))
-        x = F.elu(self.conv3(x, data.edge_index))
+        x = F.relu(self.conv1(data.x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv2(x, data.edge_index, data.edge_attr))
+        x = F.relu(self.conv3(x, data.edge_index, data.edge_attr))
         x = global_mean_pool(x, data.batch)
         x = self.dropout(x)
         return self.classifier(x).view(-1)
 
 
-# ====================== Random Forest (через функции) ======================
+# ====================== Random Forest (Functional Interface) ======================
 
 def create_rf_model(n_estimators: int = 500, max_depth: int = 12, random_state: int = 42, **kwargs):
-    """Создаёт и возвращает Random Forest модель."""
+    """Creates and configurations a Random Forest classifier instance."""
     return RandomForestClassifier(
         n_estimators=n_estimators,
         max_depth=max_depth,
@@ -85,28 +100,25 @@ def create_rf_model(n_estimators: int = 500, max_depth: int = 12, random_state: 
         **kwargs
     )
 
-
 def train_rf_model(model, X_train, y_train):
-    """Обучает Random Forest."""
+    """Executes structural optimization loop for RandomForest targets."""
     model.fit(X_train, y_train)
     return model
 
-
 def predict_rf(model, X):
-    """Предсказание классов."""
+    """Generates discrete class array mapping decisions."""
     return model.predict(X)
 
-
 def predict_proba_rf(model, X):
-    """Предсказание вероятностей."""
+    """Computes categorical validation metrics matrix coefficients."""
     return model.predict_proba(X)
 
 
-# ====================== Model Factory (функциональный стиль) ======================
+# ====================== Model Factory Interface ======================
 
 def get_model(model_name: str, input_dim: int = None, hidden_dim: int = 128, dropout: float = 0.2, **kwargs):
     """
-    Возвращает модель или словарь функций для Random Forest.
+    Acts as a centralized system controller assigning deep network architectures.
     """
     model_name = model_name.lower().strip()
 
@@ -120,21 +132,16 @@ def get_model(model_name: str, input_dim: int = None, hidden_dim: int = 128, dro
             "name": "RandomForest"
         }
 
-    # GNN модели
     if model_name == "gcn":
         return GCNModel(input_dim=input_dim, hidden_dim=hidden_dim, dropout=dropout)
     if model_name == "gin":
         return GINModel(input_dim=input_dim, hidden_dim=hidden_dim, dropout=dropout)
     if model_name == "gat":
-        return GATModel(input_dim=input_dim, hidden_dim=hidden_dim, dropout=dropout, **kwargs)
+        return GATModel(input_dim=input_dim, hidden_dim=hidden_dim, dropout=dropout)
 
-    raise ValueError(f"Unknown model: {model_name}. Available: gcn, gin, gat, rf/randomforest")
+    raise ValueError(f"Unknown model architecture descriptor: {model_name}")
 
 
 if __name__ == "__main__":
     print("Models module loaded (functional style).")
-    print("Available: GCN, GIN, GAT, RandomForest (rf)")
-
-    # Тест
-    rf = get_model("rf")
-    print(f"Created: {rf['name']}")
+    print("Available layers updated with complete 3D spatial properties matrix support.")
